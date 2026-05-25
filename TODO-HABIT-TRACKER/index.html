@@ -3,769 +3,570 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
-<meta name="theme-color" content="#010808">
-<title>SKYWEB Focus – Ash Cards</title>
-<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Space+Mono:wght@400;700&family=Exo+2:wght@300;400;500;600&display=swap" rel="stylesheet">
+<title>SKYWEB Focus</title>
 <style>
   :root {
     --cyan: #00f0ff;
     --red: #ff2244;
     --orange: #ff8800;
     --gold: #ffcc00;
-    --ash: #1e1e2a;
-    --ash-light: #2a2a36;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body {
-    background: #010808 url("file_00000000cfc071f79c88362d22676a3d.png") center/cover no-repeat fixed;
-    font-family: 'Exo 2', sans-serif;
-    overflow-x: hidden;
+    background: #0a0a0f;
+    font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+    padding: 20px;
   }
-  .scanlines {
-    position: fixed; inset: 0; pointer-events: none; z-index: 1;
-    background: repeating-linear-gradient(0deg, transparent, transparent 3px, rgba(0,0,0,0.07) 3px, rgba(0,0,0,0.07) 4px);
+  .container {
+    max-width: 600px;
+    margin: 0 auto;
   }
-  .vignette {
-    position: fixed; inset: 0; pointer-events: none; z-index: 2;
-    background: radial-gradient(ellipse at center, transparent 45%, rgba(0,0,0,0.4) 100%);
+  .header {
+    text-align: center;
+    margin-bottom: 20px;
   }
-  /* splash (same) */
-  #splash {
-    position: fixed; inset: 0; z-index: 1000; background: #010808;
-    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px;
-    transition: opacity 0.8s;
+  h1 {
+    color: var(--cyan);
+    font-size: 2rem;
+    text-shadow: 0 0 10px var(--cyan);
+    letter-spacing: 2px;
   }
-  #splash.hide { opacity: 0; pointer-events: none; }
-  .splash-logo {
-    font-family: 'Bebas Neue', sans-serif; font-size: clamp(4rem, 15vw, 8rem);
-    color: var(--cyan); text-shadow: 0 0 60px var(--cyan); letter-spacing: 0.1em;
+  .sub {
+    color: #666;
+    font-size: 0.7rem;
+    letter-spacing: 2px;
   }
-  .splash-sub {
-    font-family: 'Space Mono', monospace; font-size: clamp(0.55rem, 2vw, 0.75rem);
-    letter-spacing: 0.4em; color: rgba(0,240,255,0.6);
+  .stats {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 20px;
   }
-  .splash-msg {
-    font-family: 'Space Mono', monospace; font-size: 0.65rem; letter-spacing: 0.2em;
-    color: rgba(0,240,255,0.7);
+  .stat-card {
+    flex: 1;
+    background: #1a1a2a;
+    border: 1px solid #2a2a3a;
+    border-radius: 12px;
+    padding: 12px;
+    text-align: center;
   }
-  .splash-bar-wrap {
-    width: 200px; height: 2px; background: rgba(0,240,255,0.1); border-radius: 2px; overflow: hidden;
+  .stat-number {
+    font-size: 1.8rem;
+    font-weight: bold;
+    color: var(--cyan);
   }
-  .splash-bar {
-    height: 100%; width: 0; background: var(--cyan); box-shadow: 0 0 10px var(--cyan);
-    transition: width 2s ease;
+  .stat-label {
+    font-size: 0.6rem;
+    color: #888;
+    letter-spacing: 1px;
   }
-  /* notification */
-  #notify {
-    position: fixed; top: 16px; left: 50%; transform: translateX(-50%) translateY(-80px);
-    z-index: 500; background: rgba(1,20,20,0.95); border: 1px solid rgba(0,240,255,0.3);
-    border-radius: 6px; padding: 12px 20px; text-align: center; transition: transform 0.4s;
-    min-width: 220px; backdrop-filter: blur(4px);
+  .next-task {
+    background: #1a1a2a;
+    border: 1px solid #2a2a3a;
+    border-radius: 12px;
+    padding: 12px;
+    margin-bottom: 20px;
   }
-  #notify.show { transform: translateX(-50%) translateY(0); }
-  .notify-title { font-family: 'Bebas Neue', sans-serif; font-size: 1rem; letter-spacing: 0.2em; color: var(--cyan); }
-  .notify-msg { font-family: 'Space Mono', monospace; font-size: 0.6rem; letter-spacing: 0.1em; color: rgba(0,240,255,0.6); }
-  /* main app */
-  #app {
-    position: fixed; inset: 0; z-index: 10; display: flex; flex-direction: column;
-    overflow: hidden;
+  .next-label {
+    font-size: 0.6rem;
+    color: #888;
+    letter-spacing: 1px;
   }
-  /* header unchanged */
-  .app-header {
-    padding: 12px 16px; display: flex; justify-content: space-between; align-items: flex-start;
-    flex-wrap: wrap; gap: 8px;
+  .next-value {
+    color: white;
+    font-size: 0.85rem;
+    margin-top: 4px;
   }
-  .header-logo {
-    font-family: 'Bebas Neue', sans-serif; font-size: 1.8rem; color: var(--cyan);
-    text-shadow: 0 0 20px var(--cyan); letter-spacing: 0.1em;
+  .tabs {
+    display: flex;
+    gap: 0;
+    margin-bottom: 20px;
   }
-  .header-sub {
-    font-family: 'Space Mono', monospace; font-size: 0.5rem; letter-spacing: 0.3em;
-    color: rgba(0,240,255,0.5);
-  }
-  .header-date {
-    font-family: 'Space Mono', monospace; font-size: 0.55rem; letter-spacing: 0.15em;
-    color: rgba(0,240,255,0.5);
-  }
-  .header-streak {
-    font-family: 'Bebas Neue', sans-serif; font-size: 1.2rem; color: var(--gold);
-    text-shadow: 0 0 6px var(--gold);
-  }
-  .export-btn {
-    background: transparent; border: 1px solid rgba(0,240,255,0.4); color: var(--cyan);
-    font-family: 'Space Mono', monospace; font-size: 0.5rem; padding: 4px 8px; margin-top: 4px;
-    cursor: pointer; border-radius: 4px;
-  }
-  /* command center */
-  .command-center { padding: 8px 16px; }
-  .cmd-grid {
-    display: grid; grid-template-columns: 70px 1fr auto; gap: 12px; align-items: center;
-    max-width: 600px; margin: 0 auto;
-  }
-  .cmd-ring { position: relative; width: 70px; height: 70px; }
-  .cmd-ring svg { width: 70px; height: 70px; transform: rotate(-90deg); }
-  .ring-bg { fill: none; stroke: rgba(0,240,255,0.1); stroke-width: 4; }
-  .ring-progress {
-    fill: none; stroke: var(--cyan); stroke-width: 4; stroke-linecap: round;
-    stroke-dasharray: 188; stroke-dashoffset: 188;
-  }
-  .ring-text {
-    position: absolute; inset: 0; display: flex; flex-direction: column;
-    align-items: center; justify-content: center;
-  }
-  .ring-pct { font-family: 'Bebas Neue', sans-serif; font-size: 1.1rem; color: var(--cyan); }
-  .ring-label { font-family: 'Space Mono', monospace; font-size: 0.38rem; color: rgba(0,240,255,0.5); }
-  .cmd-stats { display: flex; flex-direction: column; gap: 6px; }
-  .cmd-stat-row { display: flex; gap: 8px; }
-  .cmd-stat {
-    flex: 1; background: rgba(0,240,255,0.04); border: 1px solid rgba(0,240,255,0.15);
-    border-radius: 6px; padding: 6px 8px;
-  }
-  .cmd-stat-val { font-family: 'Bebas Neue', sans-serif; font-size: 1.3rem; color: var(--cyan); }
-  .cmd-stat-lbl { font-family: 'Space Mono', monospace; font-size: 0.45rem; color: rgba(0,240,255,0.5); }
-  .cmd-focus {
-    background: rgba(0,240,255,0.04); border: 1px solid rgba(0,240,255,0.15);
-    border-radius: 6px; padding: 8px;
-  }
-  .cmd-focus-lbl { font-family: 'Space Mono', monospace; font-size: 0.45rem; color: rgba(0,240,255,0.5); }
-  .cmd-focus-val { font-size: 0.75rem; color: #e0f8f8; white-space: nowrap; overflow-x: auto; }
-  .cmd-ai {
-    background: rgba(0,240,255,0.03); border: 1px solid rgba(0,240,255,0.1);
-    border-radius: 6px; padding: 8px; text-align: center;
-  }
-  .cmd-ai-line1 { font-family: 'Bebas Neue', sans-serif; font-size: 0.75rem; color: rgba(0,240,255,0.7); }
-  .cmd-ai-line2 { font-family: 'Space Mono', monospace; font-size: 0.5rem; color: rgba(0,240,255,0.4); }
-  /* tabs */
-  .nav-tabs {
-    display: flex; max-width: 600px; margin: 8px auto 0; width: 100%; padding: 0 16px;
-  }
-  .nav-tab {
-    flex: 1; padding: 10px 4px; background: transparent; border: none;
-    border-bottom: 1px solid rgba(0,240,255,0.2); color: rgba(0,240,255,0.4);
-    font-family: 'Space Mono', monospace; font-size: 0.6rem; letter-spacing: 0.15em;
+  .tab {
+    flex: 1;
+    padding: 10px;
+    background: transparent;
+    border: none;
+    border-bottom: 2px solid #2a2a3a;
+    color: #888;
+    font-size: 0.7rem;
+    letter-spacing: 2px;
     cursor: pointer;
   }
-  .nav-tab.active { color: var(--cyan); border-bottom: 2px solid var(--cyan); text-shadow: 0 0 6px var(--cyan); }
-  /* content panels */
-  .content { flex: 1; overflow-y: auto; position: relative; }
+  .tab.active {
+    color: var(--cyan);
+    border-bottom-color: var(--cyan);
+  }
   .panel {
-    position: absolute; inset: 0; overflow-y: auto; padding: 16px 16px 100px;
-    opacity: 0; pointer-events: none; transition: opacity 0.3s;
-    max-width: 600px; margin: 0 auto; left: 0; right: 0;
+    display: none;
   }
-  .panel.active { opacity: 1; pointer-events: all; }
-  /* search bar */
-  .search-bar { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
-  .search-input {
-    flex: 1; padding: 10px 12px; background: rgba(0,240,255,0.04);
-    border: 1px solid rgba(0,240,255,0.2); border-radius: 8px; color: #e0f8f8;
-    font-family: 'Exo 2', sans-serif; font-size: 0.85rem; outline: none;
+  .panel.active {
+    display: block;
   }
-  .search-input::placeholder { color: rgba(0,240,255,0.3); }
-  .filter-btn {
-    padding: 8px 12px; background: rgba(0,240,255,0.04); border: 1px solid rgba(0,240,255,0.2);
-    border-radius: 8px; color: rgba(0,240,255,0.6); font-family: 'Space Mono', monospace;
-    font-size: 0.6rem; cursor: pointer;
+  .add-form {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
   }
-  .filter-btn.active { color: var(--cyan); border-color: var(--cyan); }
-  /* TASK CARD – ash background */
+  .add-input {
+    flex: 1;
+    padding: 10px 16px;
+    background: #1a1a2a;
+    border: 1px solid #2a2a3a;
+    border-radius: 30px;
+    color: white;
+    font-size: 0.85rem;
+  }
+  .add-input::placeholder {
+    color: #555;
+  }
+  .add-select, .add-priority {
+    padding: 10px 12px;
+    background: #1a1a2a;
+    border: 1px solid #2a2a3a;
+    border-radius: 30px;
+    color: var(--cyan);
+    font-size: 0.7rem;
+  }
+  .add-btn {
+    padding: 10px 20px;
+    background: transparent;
+    border: 1px solid var(--cyan);
+    border-radius: 30px;
+    color: var(--cyan);
+    font-size: 0.8rem;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .add-btn:hover {
+    background: rgba(0,240,255,0.1);
+  }
   .task-item {
-    background: var(--ash);
-    border: 1px solid rgba(0,240,255,0.15);
-    border-radius: 16px;
-    padding: 14px;
+    background: #1a1a2a;
+    border: 1px solid #2a2a3a;
+    border-radius: 12px;
+    padding: 12px;
     margin-bottom: 10px;
-    transition: border-color 0.2s, transform 0.1s;
   }
-  .task-item:hover { border-color: rgba(0,240,255,0.35); }
-  .task-item.completed-item { opacity: 0.6; filter: grayscale(0.1); }
-  .task-top { display: flex; align-items: flex-start; gap: 12px; }
+  .task-top {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+  }
   .task-check {
-    width: 20px; height: 20px; flex-shrink: 0; margin-top: 2px;
-    border: 2px solid rgba(0,240,255,0.4); border-radius: 6px;
-    background: transparent; cursor: pointer; appearance: none;
+    width: 20px;
+    height: 20px;
+    margin-top: 2px;
+    cursor: pointer;
   }
-  .task-check:checked {
-    background: var(--cyan); border-color: var(--cyan);
-    box-shadow: 0 0 6px var(--cyan);
-  }
-  .task-body { flex: 1; }
   .task-text {
-    font-size: 0.95rem; color: #f0f0f0; line-height: 1.4;
-    font-weight: 500;
+    flex: 1;
+    color: white;
+    font-size: 0.9rem;
+    line-height: 1.4;
   }
   .task-text.done {
     text-decoration: line-through;
-    color: rgba(200,200,200,0.5);
+    color: #666;
   }
   .task-del {
-    background: transparent; border: none;
-    color: rgba(255,100,100,0.6);
-    font-size: 1.1rem; cursor: pointer; padding: 0 4px;
-    transition: color 0.2s;
+    background: none;
+    border: none;
+    color: #ff6666;
+    font-size: 1rem;
+    cursor: pointer;
+    padding: 0 4px;
   }
-  .task-del:hover { color: #ff6666; }
   .task-meta {
-    display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
-    margin-top: 12px;
+    display: flex;
+    gap: 8px;
+    margin-top: 10px;
     padding-top: 8px;
-    border-top: 1px solid rgba(0,240,255,0.1);
+    border-top: 1px solid #2a2a3a;
   }
-  .task-cat-tag {
-    font-family: 'Space Mono', monospace; font-size: 0.5rem;
-    padding: 3px 10px; border-radius: 20px; border: 1px solid;
-    letter-spacing: 0.1em;
+  .category {
+    font-size: 0.6rem;
+    padding: 2px 10px;
+    border-radius: 20px;
   }
-  .cat-coding   { color: #00f0ff; border-color: rgba(0,240,255,0.4); background: rgba(0,240,255,0.1); }
-  .cat-study    { color: #aa44ff; border-color: rgba(170,68,255,0.4); background: rgba(170,68,255,0.1); }
-  .cat-work     { color: #ffcc00; border-color: rgba(255,204,0,0.4); background: rgba(255,204,0,0.1); }
-  .cat-health   { color: #00ffcc; border-color: rgba(0,255,204,0.4); background: rgba(0,255,204,0.1); }
-  .cat-personal { color: #ff8800; border-color: rgba(255,136,0,0.4); background: rgba(255,136,0,0.1); }
-  .task-due {
-    font-family: 'Space Mono', monospace; font-size: 0.5rem;
-    color: rgba(0,240,255,0.6);
-  }
-  .task-due.late  { color: var(--orange); }
-  .task-due.today { color: var(--gold); }
+  .cat-coding { background: rgba(0,240,255,0.15); color: var(--cyan); }
+  .cat-study { background: rgba(170,68,255,0.15); color: #aa44ff; }
+  .cat-work { background: rgba(255,204,0,0.15); color: #ffcc00; }
+  .cat-health { background: rgba(0,255,204,0.15); color: #00ffcc; }
+  .cat-personal { background: rgba(255,136,0,0.15); color: #ff8800; }
   .priority-dot {
-    width: 8px; height: 8px; border-radius: 50%;
-    margin-top: 6px;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    margin-right: 6px;
   }
-  .dot-high { background: var(--red); box-shadow: 0 0 6px var(--red); }
+  .dot-high { background: var(--red); box-shadow: 0 0 4px var(--red); }
   .dot-medium { background: var(--orange); }
-  .dot-low { background: rgba(0,240,255,0.5); }
-
-  /* HABIT CARD – same ash background */
-  .habit-card {
-    background: var(--ash);
-    border: 1px solid rgba(0,240,255,0.1);
-    border-radius: 16px;
-    padding: 14px;
-    margin-bottom: 12px;
+  .dot-low { background: var(--cyan); opacity: 0.5; }
+  .empty {
+    text-align: center;
+    padding: 40px;
+    color: #555;
+    font-size: 0.7rem;
+    letter-spacing: 1px;
   }
-  .habit-header {
-    display: flex; justify-content: space-between;
-    align-items: baseline; flex-wrap: wrap; gap: 6px;
+  .habit-card {
+    background: #1a1a2a;
+    border: 1px solid #2a2a3a;
+    border-radius: 12px;
+    padding: 14px;
     margin-bottom: 10px;
   }
+  .habit-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 10px;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
   .habit-title {
-    font-size: 0.95rem; font-weight: 600;
-    color: #f0f0f0;
+    color: white;
+    font-size: 0.9rem;
   }
-  .habit-streak-badge {
-    font-family: 'Bebas Neue', sans-serif;
-    font-size: 0.9rem; color: var(--gold);
-    letter-spacing: 0.1em;
+  .habit-streak {
+    color: var(--gold);
+    font-size: 0.7rem;
   }
-  .habit-heatmap {
-    display: flex; gap: 5px; flex-wrap: wrap;
+  .heatmap {
+    display: flex;
+    gap: 5px;
+    flex-wrap: wrap;
     margin: 10px 0;
   }
   .heat-cell {
-    width: 28px; height: 28px; border-radius: 8px;
-    background: rgba(0,240,255,0.08);
-    border: 1px solid rgba(0,240,255,0.2);
-    display: flex; align-items: center; justify-content: center;
-    font-family: 'Space Mono', monospace;
-    font-size: 0.6rem; font-weight: bold;
-    color: rgba(0,240,255,0.4);
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+    background: #2a2a3a;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.6rem;
+    font-weight: bold;
+    color: #666;
     cursor: pointer;
     transition: all 0.2s;
   }
   .heat-cell.done {
     background: rgba(0,240,255,0.3);
-    border-color: var(--cyan);
-    color: #ffffff;
-    box-shadow: 0 0 6px rgba(0,240,255,0.3);
+    border: 1px solid var(--cyan);
+    color: white;
   }
-  .heat-cell.today-cell {
-    border-color: var(--cyan);
-    box-shadow: 0 0 8px var(--cyan);
+  .heat-cell.today {
+    border: 1px solid var(--cyan);
+    box-shadow: 0 0 6px var(--cyan);
   }
   .habit-footer {
-    display: flex; justify-content: space-between;
-    margin-top: 10px;
-    font-family: 'Space Mono', monospace;
-    font-size: 0.55rem;
-    color: rgba(0,240,255,0.45);
-  }
-  .habit-bar-wrap {
-    height: 3px; background: rgba(0,240,255,0.1);
-    border-radius: 2px; margin-top: 6px;
-    overflow: hidden;
+    display: flex;
+    justify-content: space-between;
+    margin-top: 8px;
+    font-size: 0.6rem;
+    color: #666;
   }
   .habit-bar {
-    height: 100%; background: var(--cyan);
+    height: 3px;
+    background: var(--cyan);
     border-radius: 2px;
-    transition: width 1s ease;
+    margin-top: 8px;
+    transition: width 0.5s;
   }
-  /* empty state */
-  .empty-state {
-    text-align: center; padding: 40px 20px;
-    font-family: 'Space Mono', monospace;
-    font-size: 0.65rem; letter-spacing: 0.2em;
-    color: rgba(0,240,255,0.25);
-    background: var(--ash);
-    border-radius: 24px;
-    border: 1px solid rgba(0,240,255,0.1);
+  .add-habit-form {
+    display: flex;
+    gap: 8px;
+    margin-top: 20px;
   }
-  /* bottom bar */
-  .bottom-bar {
-    position: fixed; bottom: 0; left: 0; right: 0; z-index: 20;
-    padding: 10px 16px 14px;
-    background: linear-gradient(0deg, rgba(1,8,8,0.98) 70%, transparent);
-  }
-  .add-form {
-    display: flex; gap: 8px; flex-wrap: wrap;
-    max-width: 600px; margin: 0 auto;
-  }
-  .add-input {
-    flex: 1; min-width: 120px; padding: 10px;
-    background: var(--ash);
-    border: 1px solid rgba(0,240,255,0.3);
-    border-radius: 40px;
-    color: #f0f0f0;
-    font-size: 0.85rem;
-    font-family: 'Exo 2', sans-serif;
-    outline: none;
-  }
-  .add-input::placeholder { color: rgba(0,240,255,0.3); }
-  .add-select, .add-priority, .add-date {
-    padding: 10px 12px;
-    background: var(--ash);
-    border: 1px solid rgba(0,240,255,0.3);
-    border-radius: 40px;
-    color: var(--cyan);
-    font-family: 'Space Mono', monospace;
-    font-size: 0.6rem;
-  }
-  .add-date { color-scheme: dark; }
-  .add-btn {
-    padding: 10px 20px;
-    background: transparent;
-    border: 1.5px solid var(--cyan);
-    border-radius: 40px;
-    color: var(--cyan);
-    font-family: 'Bebas Neue', sans-serif;
-    font-size: 1rem;
-    cursor: pointer;
-    transition: all 0.2s;
-  }
-  .add-btn:hover { background: rgba(0,240,255,0.1); }
-  @media (max-width: 550px) {
-    .cmd-grid { grid-template-columns: 60px 1fr; gap: 8px; }
-    .cmd-ai { display: none; }
-    .cmd-ring { width: 60px; height: 60px; }
-    .cmd-ring svg { width: 60px; height: 60px; }
-    .add-date { display: none; }
-    .app-header { flex-direction: column; align-items: flex-start; }
+  .add-habit-input {
+    flex: 1;
+    padding: 10px 16px;
+    background: #1a1a2a;
+    border: 1px solid #2a2a3a;
+    border-radius: 30px;
+    color: white;
   }
 </style>
 </head>
 <body>
-<div class="scanlines"></div>
-<div class="vignette"></div>
-
-<div id="splash">
-  <div class="splash-logo">SKYWEB</div>
-  <div class="splash-sub">// FOCUS SYSTEM ONLINE //</div>
-  <div class="splash-bar-wrap"><div class="splash-bar" id="splashBar"></div></div>
-  <div class="splash-msg" id="splashMsg">INITIALIZING...</div>
-</div>
-
-<div id="notify">
-  <div class="notify-title" id="notifyTitle"></div>
-  <div class="notify-msg" id="notifyMsg"></div>
-</div>
-
-<div id="app" style="display:none;">
-  <div class="app-header">
-    <div>
-      <div class="header-logo">SKYWEB FOCUS</div>
-      <div class="header-sub">// OPERATOR: SKYLORD //</div>
-    </div>
-    <div>
-      <div class="header-date" id="headerDate"></div>
-      <div class="header-streak" id="headerStreak">🔥 0 DAY STREAK</div>
-      <button id="exportBtn" class="export-btn">💾 EXPORT</button>
-    </div>
+<div class="container">
+  <div class="header">
+    <h1>SKYWEB FOCUS</h1>
+    <div class="sub">// OPERATOR: SKYLORD //</div>
   </div>
 
-  <div class="command-center">
-    <div class="cmd-grid">
-      <div class="cmd-ring">
-        <svg viewBox="0 0 70 70">
-          <circle class="ring-bg" cx="35" cy="35" r="30"/>
-          <circle class="ring-progress" id="ringProgress" cx="35" cy="35" r="30"/>
-        </svg>
-        <div class="ring-text">
-          <div class="ring-pct" id="ringPct">0%</div>
-          <div class="ring-label">DONE</div>
-        </div>
-      </div>
-      <div class="cmd-stats">
-        <div class="cmd-stat-row">
-          <div class="cmd-stat"><div class="cmd-stat-val" id="statTotal">0</div><div class="cmd-stat-lbl">TASKS</div></div>
-          <div class="cmd-stat"><div class="cmd-stat-val" id="statDone">0</div><div class="cmd-stat-lbl">COMPLETE</div></div>
-          <div class="cmd-stat"><div class="cmd-stat-val" id="statHigh" style="color:var(--red)">0</div><div class="cmd-stat-lbl">URGENT</div></div>
-        </div>
-        <div class="cmd-focus"><div class="cmd-focus-lbl">NEXT PRIORITY</div><div class="cmd-focus-val" id="nextTask">// ALL CLEAR //</div></div>
-      </div>
-      <div class="cmd-ai"><div class="cmd-ai-line1" id="aiLine1">SYSTEM READY</div><div class="cmd-ai-line2" id="aiLine2">AWAITING INPUT</div></div>
-    </div>
+  <div class="stats">
+    <div class="stat-card"><div class="stat-number" id="statTotal">0</div><div class="stat-label">TASKS</div></div>
+    <div class="stat-card"><div class="stat-number" id="statDone">0</div><div class="stat-label">DONE</div></div>
+    <div class="stat-card"><div class="stat-number" id="statHigh">0</div><div class="stat-label">URGENT</div></div>
   </div>
 
-  <div class="nav-tabs">
-    <button class="nav-tab active" onclick="showPanel('tasks')" id="tabTasks">TASKS</button>
-    <button class="nav-tab" onclick="showPanel('habits')" id="tabHabits">HABITS</button>
+  <div class="next-task">
+    <div class="next-label">NEXT PRIORITY</div>
+    <div class="next-value" id="nextTask">// ALL CLEAR //</div>
   </div>
 
-  <div class="content">
-    <div class="panel active" id="panelTasks">
-      <div class="search-bar">
-        <input class="search-input" id="searchInput" placeholder="// SEARCH TASKS..." oninput="renderTasks()"/>
-        <button class="filter-btn active" id="filterAll" onclick="setFilter('all')">ALL</button>
-        <button class="filter-btn" id="filterActive" onclick="setFilter('active')">ACTIVE</button>
-        <button class="filter-btn" id="filterDone" onclick="setFilter('done')">DONE</button>
-      </div>
-      <div id="taskList"></div>
-    </div>
-    <div class="panel" id="panelHabits">
-      <div id="habitList"></div>
-    </div>
+  <div class="tabs">
+    <button class="tab active" onclick="showPanel('tasks')">TASKS</button>
+    <button class="tab" onclick="showPanel('habits')">HABITS</button>
   </div>
 
-  <div class="bottom-bar" id="bottomBar">
+  <div id="tasksPanel" class="panel active">
     <div class="add-form">
-      <input class="add-input" id="taskInput" placeholder="What's the mission?">
-      <select class="add-select" id="catSelect">
-        <option value="coding">CODING</option><option value="study">STUDY</option>
-        <option value="work">WORK</option><option value="health">HEALTH</option><option value="personal">PERSONAL</option>
+      <input type="text" id="taskInput" class="add-input" placeholder="What's the mission?">
+      <select id="catSelect" class="add-select">
+        <option value="coding">CODING</option>
+        <option value="study">STUDY</option>
+        <option value="work">WORK</option>
+        <option value="health">HEALTH</option>
+        <option value="personal">PERSONAL</option>
       </select>
-      <select class="add-priority" id="prioritySelect">
-        <option value="high">HIGH</option><option value="medium">MEDIUM</option><option value="low">LOW</option>
+      <select id="prioritySelect" class="add-priority">
+        <option value="high">HIGH</option>
+        <option value="medium">MED</option>
+        <option value="low">LOW</option>
       </select>
-      <input class="add-date" id="dateInput" type="date">
-      <button class="add-btn" id="addButton">ADD</button>
+      <button class="add-btn" onclick="addTask()">ADD</button>
+    </div>
+    <div id="taskList"></div>
+  </div>
+
+  <div id="habitsPanel" class="panel">
+    <div id="habitList"></div>
+    <div class="add-habit-form">
+      <input type="text" id="habitNameInput" class="add-habit-input" placeholder="New habit (e.g., Meditate)">
+      <button class="add-btn" onclick="addHabit()">ADD HABIT</button>
     </div>
   </div>
 </div>
 
 <script>
-// ========== DATA LAYER ==========
-function getTasks() { return JSON.parse(localStorage.getItem('swf_tasks') || '[]'); }
-function saveTasks(t) { localStorage.setItem('swf_tasks', JSON.stringify(t)); }
-function getHabits() {
-  return JSON.parse(localStorage.getItem('swf_habits') || JSON.stringify([
-    {id:'h1',name:'💻 Code'},
-    {id:'h2',name:'📖 Read'},
-    {id:'h3',name:'💧 Drink Water'},
-    {id:'h4',name:'🏃 Exercise'},
-    {id:'h5',name:'😴 Sleep Early'}
-  ]));
-}
-function getHabitData() { return JSON.parse(localStorage.getItem('swf_habitdata') || '{}'); }
-function saveHabitData(d) { localStorage.setItem('swf_habitdata', JSON.stringify(d)); }
-function getStreak() { return parseInt(localStorage.getItem('swf_streak') || '0'); }
-function saveStreak(s) { localStorage.setItem('swf_streak', s.toString()); }
-function getLastOpen() { return localStorage.getItem('swf_lastopen') || ''; }
-function saveLastOpen(d) { localStorage.setItem('swf_lastopen', d); }
+// Data
+let tasks = JSON.parse(localStorage.getItem('sw_tasks') || '[]');
+let habits = JSON.parse(localStorage.getItem('sw_habits') || '[]');
+let habitLogs = JSON.parse(localStorage.getItem('sw_habitLogs') || '{}');
+let streak = parseInt(localStorage.getItem('sw_streak') || '0');
+let lastOpen = localStorage.getItem('sw_lastOpen') || '';
 
-// ========== UI ==========
-var notifyTimer;
-function showNotify(title, msg) {
-  document.getElementById('notifyTitle').textContent = title;
-  document.getElementById('notifyMsg').textContent = msg;
-  var el = document.getElementById('notify');
-  el.classList.add('show');
-  clearTimeout(notifyTimer);
-  notifyTimer = setTimeout(function() { el.classList.remove('show'); }, 2500);
-}
-function setAI(l1, l2) {
-  document.getElementById('aiLine1').textContent = l1;
-  document.getElementById('aiLine2').textContent = l2;
+function saveAll() {
+  localStorage.setItem('sw_tasks', JSON.stringify(tasks));
+  localStorage.setItem('sw_habits', JSON.stringify(habits));
+  localStorage.setItem('sw_habitLogs', JSON.stringify(habitLogs));
+  localStorage.setItem('sw_streak', streak.toString());
 }
 
-// ========== STREAK ==========
+// Streak tracking
 function updateStreak() {
-  var today = new Date().toDateString();
-  var last = getLastOpen();
-  var yesterday = new Date(Date.now() - 86400000).toDateString();
-  var streak = getStreak();
-  if (last === today) { /* no change */ }
-  else if (last === yesterday) {
+  let today = new Date().toDateString();
+  let yesterday = new Date(Date.now() - 86400000).toDateString();
+  if (lastOpen === today) return;
+  if (lastOpen === yesterday) {
     streak++;
-    saveStreak(streak);
-    if (streak === 7) showNotify('MILESTONE', '7-DAY STREAK 🔥');
-    if (streak === 30) showNotify('ELITE', '30-DAY STREAK ⚡');
-  } else if (last !== '') {
+    if (streak === 7) alert('🔥 7-day streak!');
+    if (streak === 30) alert('⚡ 30-day streak!');
+  } else if (lastOpen !== '') {
     streak = 1;
-    saveStreak(streak);
   } else {
     streak = 1;
-    saveStreak(streak);
   }
-  saveLastOpen(today);
-  document.getElementById('headerStreak').textContent = '🔥 ' + streak + ' DAY STREAK';
+  lastOpen = today;
+  localStorage.setItem('sw_lastOpen', today);
+  saveAll();
 }
 
-// ========== DASHBOARD ==========
-var currentFilter = 'all';
-function setFilter(f) {
-  currentFilter = f;
-  document.getElementById('filterAll').classList.toggle('active', f === 'all');
-  document.getElementById('filterActive').classList.toggle('active', f === 'active');
-  document.getElementById('filterDone').classList.toggle('active', f === 'done');
-  renderTasks();
-}
-
-function updateDashboard() {
-  var tasks = getTasks();
-  var total = tasks.length;
-  var done = tasks.filter(function(t) { return t.completed; }).length;
-  var high = tasks.filter(function(t) { return t.priority === 'high' && !t.completed; }).length;
-  var pct = total > 0 ? Math.round((done / total) * 100) : 0;
-
-  document.getElementById('statTotal').textContent = total;
-  document.getElementById('statDone').textContent = done;
-  document.getElementById('statHigh').textContent = high;
-  document.getElementById('ringPct').textContent = pct + '%';
-  document.getElementById('ringProgress').style.strokeDashoffset = 188 - (188 * pct / 100);
-
-  var pending = tasks.filter(function(t) { return !t.completed; });
-  pending.sort(function(a, b) {
-    var p = {high:3, medium:2, low:1};
-    return (p[b.priority] || 0) - (p[a.priority] || 0);
-  });
-  document.getElementById('nextTask').textContent = pending.length ? pending[0].text : '// ALL CLEAR //';
-
-  if (high > 0) setAI('ALERT: ' + high + ' URGENT TASK' + (high > 1 ? 'S' : ''), 'IMMEDIATE ATTENTION');
-  else if (done === total && total > 0) setAI('ALL MISSIONS COMPLETE', 'PEAK EFFICIENCY');
-  else if (total === 0) setAI('SYSTEM STANDBY', 'AWAITING INPUT');
-  else setAI('MISSIONS IN PROGRESS', done + ' OF ' + total + ' COMPLETE');
-
-  var d = new Date();
-  var days = ['SUN','MON','TUE','WED','THU','FRI','SAT'];
-  var months = ['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
-  document.getElementById('headerDate').textContent = days[d.getDay()] + ' ' + d.getDate() + ' ' + months[d.getMonth()];
-}
-
-// ========== TASKS ==========
-function getDueLabel(ds) {
-  if (!ds) return null;
-  var today = new Date(); today.setHours(0,0,0,0);
-  var due = new Date(ds); due.setHours(0,0,0,0);
-  var diff = Math.round((due - today) / 86400000);
-  if (diff < 0) return {text: 'OVERDUE ' + (-diff) + 'D', cls: 'late'};
-  if (diff === 0) return {text: 'TODAY', cls: 'today'};
-  if (diff === 1) return {text: 'TOMORROW', cls: ''};
-  return {text: 'IN ' + diff + 'D', cls: ''};
-}
-function escapeHtml(s) {
-  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
-}
+// Render tasks
 function renderTasks() {
-  var tasks = getTasks();
-  var search = (document.getElementById('searchInput').value || '').toLowerCase();
-  var list = document.getElementById('taskList');
+  let list = document.getElementById('taskList');
+  if (!list) return;
   list.innerHTML = '';
-
-  var filtered = tasks.filter(function(t) {
-    if (currentFilter === 'active' && t.completed) return false;
-    if (currentFilter === 'done' && !t.completed) return false;
-    if (search && !t.text.toLowerCase().includes(search)) return false;
-    return true;
+  
+  let total = tasks.length;
+  let done = tasks.filter(t => t.completed).length;
+  let high = tasks.filter(t => t.priority === 'high' && !t.completed).length;
+  
+  document.getElementById('statTotal').innerText = total;
+  document.getElementById('statDone').innerText = done;
+  document.getElementById('statHigh').innerText = high;
+  
+  let pending = tasks.filter(t => !t.completed);
+  pending.sort((a,b) => {
+    let p = {high:3, medium:2, low:1};
+    return (p[b.priority]||0) - (p[a.priority]||0);
   });
-  if (!filtered.length) {
-    list.innerHTML = '<div class="empty-state">// NO TASKS //<br>ADD A MISSION BELOW</div>';
-    updateDashboard();
+  document.getElementById('nextTask').innerText = pending[0] ? pending[0].text : '// ALL CLEAR //';
+  
+  if (tasks.length === 0) {
+    list.innerHTML = '<div class="empty">// NO TASKS //<br>ADD A MISSION BELOW</div>';
     return;
   }
-  filtered.sort(function(a, b) {
-    if (a.completed !== b.completed) return a.completed ? 1 : -1;
-    var p = {high:3, medium:2, low:1};
-    return (p[b.priority] || 0) - (p[a.priority] || 0);
-  });
-  filtered.forEach(function(t) {
-    var idx = tasks.indexOf(t);
-    var due = getDueLabel(t.dueDate);
-    var dueHtml = due ? '<span class="task-due ' + due.cls + '">' + due.text + '</span>' : '';
-    var dotClass = {high:'dot-high', medium:'dot-medium', low:'dot-low'}[t.priority] || 'dot-low';
-    var categoryClass = 'cat-' + t.category;
-    var item = document.createElement('div');
-    item.className = 'task-item' + (t.completed ? ' completed-item' : '');
-    item.innerHTML = `
+  
+  tasks.forEach((task, idx) => {
+    let div = document.createElement('div');
+    div.className = 'task-item';
+    let dotClass = {high:'dot-high', medium:'dot-medium', low:'dot-low'}[task.priority];
+    div.innerHTML = `
       <div class="task-top">
-        <input type="checkbox" class="task-check" ${t.completed ? 'checked' : ''} onchange="toggleTask(${idx})">
-        <div class="task-body">
-          <div class="task-text ${t.completed ? 'done' : ''}">${escapeHtml(t.text)}</div>
-        </div>
+        <input type="checkbox" class="task-check" ${task.completed ? 'checked' : ''} onchange="toggleTask(${idx})">
+        <div class="task-text ${task.completed ? 'done' : ''}">${escapeHtml(task.text)}</div>
         <button class="task-del" onclick="deleteTask(${idx})">✕</button>
       </div>
       <div class="task-meta">
-        <span class="task-cat-tag ${categoryClass}">${t.category.toUpperCase()}</span>
-        ${dueHtml}
-        <div class="priority-dot ${dotClass}" style="margin-left:auto;"></div>
+        <span class="category cat-${task.category}">${task.category.toUpperCase()}</span>
+        <div class="priority-dot ${dotClass}"></div>
       </div>
     `;
-    list.appendChild(item);
+    list.appendChild(div);
   });
-  updateDashboard();
 }
+
 function addTask() {
-  var input = document.getElementById('taskInput');
-  var text = input.value.trim();
+  let input = document.getElementById('taskInput');
+  let text = input.value.trim();
   if (!text) return;
-  var tasks = getTasks();
-  var priority = document.getElementById('prioritySelect').value;
+  let category = document.getElementById('catSelect').value;
+  let priority = document.getElementById('prioritySelect').value;
   tasks.unshift({
     text: text,
-    category: document.getElementById('catSelect').value,
+    category: category,
     priority: priority,
-    dueDate: document.getElementById('dateInput').value || '',
     completed: false,
     created: Date.now()
   });
-  saveTasks(tasks);
+  saveAll();
+  renderTasks();
   input.value = '';
-  renderTasks();
-  showNotify('MISSION LOGGED', priority === 'high' ? 'HIGH PRIORITY TASK ADDED' : 'Task added to queue');
 }
-function toggleTask(i) {
-  var tasks = getTasks();
-  tasks[i].completed = !tasks[i].completed;
-  saveTasks(tasks);
-  renderTasks();
-  if (tasks[i].completed) showNotify('TASK ARCHIVED', 'Mission complete');
-}
-function deleteTask(i) {
-  var tasks = getTasks();
-  tasks.splice(i, 1);
-  saveTasks(tasks);
-  renderTasks();
-  showNotify('TASK REMOVED', 'Mission terminated');
-}
-// attach add button listener
-document.getElementById('addButton').addEventListener('click', addTask);
-document.getElementById('taskInput').addEventListener('keypress', function(e) {
-  if (e.key === 'Enter') addTask();
-});
 
-// ========== HABITS ==========
+function toggleTask(idx) {
+  tasks[idx].completed = !tasks[idx].completed;
+  saveAll();
+  renderTasks();
+}
+
+function deleteTask(idx) {
+  tasks.splice(idx, 1);
+  saveAll();
+  renderTasks();
+}
+
+// Habits
+function initHabits() {
+  if (habits.length === 0) {
+    habits = [
+      { id: 'h1', name: '💻 Code' },
+      { id: 'h2', name: '📖 Read' },
+      { id: 'h3', name: '💧 Drink Water' },
+      { id: 'h4', name: '🏃 Exercise' },
+      { id: 'h5', name: '😴 Sleep Early' }
+    ];
+    saveAll();
+  }
+}
+
 function renderHabits() {
-  var habits = getHabits();
-  var data = getHabitData();
-  var list = document.getElementById('habitList');
+  let list = document.getElementById('habitList');
+  if (!list) return;
   list.innerHTML = '';
-  habits.forEach(function(h) {
-    var hData = data[h.id] || {};
-    var days = [];
-    for (var i = 20; i >= 0; i--) {
-      var d = new Date(Date.now() - i * 86400000);
-      var key = d.toDateString();
-      days.push({
-        key: key,
-        done: !!hData[key],
+  
+  habits.forEach((habit, idx) => {
+    let logs = habitLogs[habit.id] || {};
+    let last7Days = [];
+    let today = new Date().toDateString();
+    
+    for (let i = 6; i >= 0; i--) {
+      let d = new Date(Date.now() - i * 86400000);
+      let key = d.toDateString();
+      last7Days.push({
+        date: key,
+        done: !!logs[key],
         isToday: i === 0,
         label: ['S','M','T','W','T','F','S'][d.getDay()]
       });
     }
-    var streak = 0;
-    for (var j = days.length-1; j >= 0; j--) {
-      if (days[j].done) streak++;
+    
+    let streakCount = 0;
+    for (let i = last7Days.length - 1; i >= 0; i--) {
+      if (last7Days[i].done) streakCount++;
       else break;
     }
-    var last7 = days.slice(-7);
-    var pct = Math.round(last7.filter(function(d) { return d.done; }).length / 7 * 100);
-    var card = document.createElement('div');
+    
+    let doneCount = last7Days.filter(d => d.done).length;
+    let pct = Math.round(doneCount / 7 * 100);
+    
+    let heatHtml = last7Days.map(d => `
+      <div class="heat-cell ${d.done ? 'done' : ''} ${d.isToday ? 'today' : ''}"
+           onclick="toggleHabitDay('${habit.id}', '${d.date}')">
+        ${d.label}
+      </div>
+    `).join('');
+    
+    let card = document.createElement('div');
     card.className = 'habit-card';
-    var cellsHtml = days.map(function(d) {
-      return '<div class="heat-cell' + (d.done ? ' done' : '') + (d.isToday ? ' today-cell' : '') +
-        '" onclick="toggleHabit(\'' + h.id + '\',\'' + d.key + '\')" title="' + d.key + '">' + d.label + '</div>';
-    }).join('');
     card.innerHTML = `
       <div class="habit-header">
-        <span class="habit-title">${h.name}</span>
-        <span class="habit-streak-badge">🔥 ${streak} DAYS</span>
+        <span class="habit-title">${escapeHtml(habit.name)}</span>
+        <span class="habit-streak">🔥 ${streakCount} day streak</span>
       </div>
-      <div class="habit-heatmap">${cellsHtml}</div>
-      <div class="habit-bar-wrap"><div class="habit-bar" style="width:${pct}%"></div></div>
+      <div class="heatmap">${heatHtml}</div>
+      <div class="habit-bar" style="width:${pct}%"></div>
       <div class="habit-footer">
-        <span>WEEKLY: ${pct}%</span>
-        <span>TOTAL: ${Object.keys(hData).length} DAYS</span>
+        <span>Weekly: ${pct}%</span>
+        <button class="add-btn" style="padding:4px 12px; font-size:0.6rem;" onclick="deleteHabit(${idx})">Delete</button>
       </div>
     `;
     list.appendChild(card);
   });
 }
-function toggleHabit(id, dateKey) {
-  var data = getHabitData();
-  if (!data[id]) data[id] = {};
-  if (data[id][dateKey]) {
-    delete data[id][dateKey];
+
+function toggleHabitDay(habitId, dateKey) {
+  if (!habitLogs[habitId]) habitLogs[habitId] = {};
+  if (habitLogs[habitId][dateKey]) {
+    delete habitLogs[habitId][dateKey];
   } else {
-    data[id][dateKey] = true;
-    if (dateKey === new Date().toDateString()) showNotify('HABIT LOGGED', 'Discipline +1');
+    habitLogs[habitId][dateKey] = true;
   }
-  saveHabitData(data);
+  saveAll();
   renderHabits();
 }
 
-// ========== PANELS ==========
+function addHabit() {
+  let input = document.getElementById('habitNameInput');
+  let name = input.value.trim();
+  if (!name) return;
+  habits.push({
+    id: Date.now().toString(),
+    name: name
+  });
+  saveAll();
+  renderHabits();
+  input.value = '';
+}
+
+function deleteHabit(idx) {
+  let habitId = habits[idx].id;
+  habits.splice(idx, 1);
+  delete habitLogs[habitId];
+  saveAll();
+  renderHabits();
+}
+
+function escapeHtml(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
 function showPanel(name) {
-  document.getElementById('panelTasks').classList.toggle('active', name === 'tasks');
-  document.getElementById('panelHabits').classList.toggle('active', name === 'habits');
-  document.getElementById('tabTasks').classList.toggle('active', name === 'tasks');
-  document.getElementById('tabHabits').classList.toggle('active', name === 'habits');
-  document.getElementById('bottomBar').style.display = name === 'tasks' ? 'flex' : 'none';
-  if (name === 'habits') renderHabits();
+  document.getElementById('tasksPanel').classList.toggle('active', name === 'tasks');
+  document.getElementById('habitsPanel').classList.toggle('active', name === 'habits');
 }
 
-// ========== EXPORT ==========
-document.getElementById('exportBtn').addEventListener('click', function() {
-  var data = {
-    tasks: getTasks(),
-    habits: getHabits(),
-    habitData: getHabitData(),
-    streak: getStreak(),
-    exportDate: new Date().toISOString()
-  };
-  var blob = new Blob([JSON.stringify(data, null, 2)], {type: 'application/json'});
-  var url = URL.createObjectURL(blob);
-  var a = document.createElement('a');
-  a.href = url;
-  a.download = 'skyweb_focus_' + new Date().toISOString().slice(0,10) + '.json';
-  a.click();
-  URL.revokeObjectURL(url);
-  showNotify('BACKUP COMPLETE', 'Data exported');
-});
-
-// ========== SPLASH & INIT ==========
-var splashMsgs = ['LOADING NEURAL INTERFACE...','SYNCING TASK MATRIX...','CALIBRATING FOCUS ENGINE...','SKYWEB ONLINE.'];
-var msgIdx = 0;
-function advanceSplash() {
-  if (msgIdx < splashMsgs.length) {
-    document.getElementById('splashMsg').textContent = splashMsgs[msgIdx];
-    document.getElementById('splashBar').style.width = ((msgIdx+1) / splashMsgs.length * 100) + '%';
-    msgIdx++;
-    setTimeout(advanceSplash, msgIdx === splashMsgs.length ? 600 : 500);
-  } else {
-    setTimeout(function() {
-      document.getElementById('splash').classList.add('hide');
-      document.getElementById('app').style.display = 'flex';
-      setTimeout(function() {
-        updateStreak();
-        renderTasks();
-        renderHabits();
-        setFilter('all');
-        var pendingCount = getTasks().filter(function(t) { return !t.completed; }).length;
-        if (pendingCount > 0) showNotify('WELCOME BACK, SKYLORD', pendingCount + ' TASK' + (pendingCount > 1 ? 'S' : '') + ' AWAIT');
-        else showNotify('WELCOME BACK, SKYLORD', 'ALL SYSTEMS NOMINAL');
-      }, 300);
-    }, 400);
-  }
-}
-setTimeout(advanceSplash, 300);
+// Initialize
+updateStreak();
+initHabits();
+renderTasks();
+renderHabits();
 </script>
 </body>
 </html>
